@@ -1,0 +1,20 @@
+# Build output and local tooling caches
+**/bin/
+**/obj/
+.local/
+.vs/
+*.user
+*.suo
+*.log
+TestResults/
+# Local secrets and database exports (never commit)
+.env
+.env.*
+!.env.example
+**/secrets.json
+**/appsettings.Local.json
+*.dump
+*.backup
+*.sql.gz
+*.pfx
+*.key

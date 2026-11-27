@@ -1,0 +1,23 @@
+﻿@model HospitalManagementSystem.Controllers.ReportPage
+@{ ViewData["Title"] = Model.Current.Label; }
+<h1>@Model.Current.Label</h1>
+<form method="get" class="row g-2 align-items-end mb-3 d-print-none content-panel">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <label class="col-sm-4">Report
+        <select name="report" class="form-select">
+            @foreach (var option in Model.Options) { <option value="@option.Key" selected="@(option.Key == Model.Current.Key)">@option.Label</option> }
+        </select>
+    </label>
+    <label class="col-sm-3">From <input name="from" class="form-control" type="date" value="@Model.From.ToString("yyyy-MM-dd")" required /></label>
+    <label class="col-sm-3">To <input name="to" class="form-control" type="date" value="@Model.To.ToString("yyyy-MM-dd")" required /></label>
+    <div class="col-sm-2"><button class="btn btn-primary">Run report</button></div>
+</form>
+<p>@Model.From.ToString("yyyy-MM-dd") to @Model.To.ToString("yyyy-MM-dd") (Asia/Colombo)</p>
+<div class="table-responsive" tabindex="0" role="region" aria-label="Report results">
+<table class="table">
+    <thead><tr><th scope="col">Measure</th><th scope="col">Value</th></tr></thead>
+    <tbody>@foreach (var row in Model.Rows) { <tr><td>@row.Label</td><td>@row.Value</td></tr> }</tbody>
+</table>
+</div>
+@if (Model.Rows.Count == 0) { <p>No matching rows.</p> }
+<div class="form-actions mt-3 d-print-none"><partial name="_PrintButton" /></div>

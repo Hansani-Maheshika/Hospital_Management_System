@@ -1,0 +1,57 @@
+@model HospitalManagementSystem.Controllers.AdmissionPage
+@{ ViewData["Title"] = "Admissions"; var receptionist = User.IsInRole(HospitalRoles.Receptionist); var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value; }
+<h1>Admissions</h1>
+<partial name="_WorkflowFeedback" />
+@if (receptionist && Model.Patient is { } patient)
+{
+    <h2 class="h4">Admit @patient.FullName</h2>
+    <form asp-action="Admit" method="post" class="row g-2 align-items-end mb-4">
+        <input type="hidden" name="patientId" value="@patient.Id" />
+        <label class="col-md-4">Doctor
+            <select name="doctorId" class="form-select" required>
+                <option value="">Choose a doctor</option>
+                @foreach (var doctor in Model.Doctors) { <option value="@doctor.Id">@doctor.Name</option> }
+            </select>
+        </label>
+        <label class="col-md-4">Assigned nurse
+            <select name="nurseUserId" class="form-select">
+                <option value="">No nurse assigned</option>
+                @foreach (var nurse in Model.Nurses) { <option value="@nurse.Id">@nurse.UserName</option> }
+            </select>
+        </label>
+        <label class="col-md-4">Ward <input name="ward" class="form-control" required maxlength="80" /></label>
+        <label class="col-md-4">Bed <input name="bed" class="form-control" required maxlength="40" /></label>
+        <label class="col-md-4">Daily rate (LKR) <input name="dailyRate" type="number" min="0" step="0.01" class="form-control" required /></label>
+        <div class="col-md-4"><button class="btn btn-primary">Record admission</button></div>
+    </form>
+}
+else if (receptionist)
+{
+    <p><a class="btn btn-sm btn-outline-primary" asp-controller="Patients" asp-action="Index">Find a patient to admit</a></p>
+}
+@if (Model.Admissions.Count == 0) { <p class="empty-state">No admissions in your scope.</p> }
+@foreach (var a in Model.Admissions)
+{
+    <section class="border rounded p-3 mb-3">
+        <h2 class="h5">@a.Patient.FullName (@a.Patient.PatientNumber)</h2>
+        <p>Admission #@a.Id · @a.Ward / @a.Bed · @a.Doctor.Name</p>
+        <p>Admitted @HospitalTime.Display(a.AdmittedAt) · @(a.DischargedAt is { } date ? $"Discharged {HospitalTime.Display(date)}" : "In hospital")</p>
+        @if (User.IsInRole(HospitalRoles.Doctor) && a.Doctor.UserId == userId)
+        {
+            <div class="form-actions mb-3"><a class="btn btn-sm btn-outline-primary" asp-controller="Visits" asp-action="History" asp-route-id="@a.PatientId">Patient history</a> <a class="btn btn-sm btn-outline-primary" asp-controller="Documents" asp-action="Index" asp-route-id="@a.PatientId">Registration documents</a></div>
+            @if (a.DischargedAt is null)
+            {
+                <form asp-action="Discharge" asp-route-id="@a.Id" method="post">
+                    <label class="d-block mb-2">Discharge summary <textarea name="summary" class="form-control" required maxlength="4000"></textarea></label>
+                    <button class="btn btn-outline-primary">Discharge patient</button>
+                </form>
+            }
+            else
+            {
+                <p class="workflow-notes">@a.DischargeSummary</p>
+            }
+        }
+    </section>
+}
+
+

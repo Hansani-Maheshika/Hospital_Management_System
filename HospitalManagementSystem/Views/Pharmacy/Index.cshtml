@@ -1,0 +1,75 @@
+@model PharmacyPage
+@{ ViewData["Title"] = "Pharmacy"; var today = HospitalTime.Today; }
+<h1>Pharmacy</h1>
+<partial name="_WorkflowFeedback" />
+<h2 class="h4">Prescription worklist</h2>
+@if (Model.Prescriptions.Count == 0) { <p class="empty-state">No prescriptions.</p> }
+@foreach (var prescription in Model.Prescriptions)
+{
+    var patient = prescription.MedicalVisit.Appointment.Patient;
+    var medicine = Model.Medicines.Single(m => m.Id == prescription.MedicineId);
+    var eligible = medicine.Batches.Where(b => b.ExpiryDate >= today && b.QuantityOnHand >= prescription.Quantity).OrderBy(b => b.ExpiryDate).ToList();
+    <section class="border rounded p-3 mb-3">
+        <h3 class="h5">@patient.FullName (@patient.PatientNumber)</h3>
+        <p>Visit #@prescription.MedicalVisitId · Prescription #@prescription.Id · @medicine.Name · @prescription.Quantity units</p>
+        <p>@prescription.Directions</p>
+        @if (prescription.Dispense is { } dispense)
+        {
+            <p>Dispensed @HospitalTime.Display(dispense.DispensedAt)</p>
+        }
+        else if (eligible.Count == 0)
+        {
+            <p class="text-danger">No unexpired batch has enough stock for this prescription.</p>
+        }
+        else
+        {
+            <form asp-action="Dispense" asp-route-id="@prescription.Id" method="post" class="row g-2 align-items-end">
+                <label class="col-md-7">Batch
+                    <select name="batchId" class="form-select" required>
+                        @foreach (var batch in eligible) { <option value="@batch.Id">@batch.BatchNumber · @batch.QuantityOnHand in stock · expires @batch.ExpiryDate</option> }
+                    </select>
+                </label>
+                <div class="col-md-5"><button class="btn btn-primary">Dispense prescription</button></div>
+            </form>
+        }
+    </section>
+}
+<h2 class="h4">Medicine catalogue and stock</h2>
+<form asp-action="SaveMedicine" method="post" class="row g-2 align-items-end mb-3">
+    <label class="col-md-5">Medicine name <input class="form-control" name="name" required maxlength="100" /></label>
+    <label class="col-md-4">Reorder level <input class="form-control" name="reorderLevel" type="number" min="0" value="10" required /></label>
+    <div class="col-md-3"><button class="btn btn-outline-primary">Add medicine</button></div>
+</form>
+@foreach (var medicine in Model.Medicines)
+{
+    var available = medicine.Batches.Where(b => b.ExpiryDate >= today).Sum(b => (long)b.QuantityOnHand);
+    <details class="border rounded p-3 mb-2">
+        <summary>@medicine.Name · @available usable units @if (available <= medicine.ReorderLevel) { <strong class="text-danger">(low stock)</strong> }
+        @if (medicine.Batches.Any(b => b.QuantityOnHand > 0 && b.ExpiryDate <= today.AddDays(30))) { <strong class="text-danger">(expiry alert)</strong> }</summary>
+        <form asp-action="SaveMedicine" asp-route-id="@medicine.Id" method="post" class="row g-2 align-items-end my-2">
+            <label class="col-md-5">Name <input class="form-control" name="name" value="@medicine.Name" required maxlength="100" /></label>
+            <label class="col-md-4">Reorder level <input class="form-control" name="reorderLevel" type="number" min="0" value="@medicine.ReorderLevel" required /></label>
+            <div class="col-md-3"><button class="btn btn-sm btn-outline-primary">Update medicine</button></div>
+        </form>
+        <div class="table-responsive" tabindex="0" role="region" aria-label="Medicine batches">
+            <table class="table">
+                <thead><tr><th scope="col">Batch</th><th scope="col">Expiry</th><th scope="col">On hand</th><th scope="col">Unit price (LKR)</th><th scope="col">Alert</th></tr></thead>
+                <tbody>
+                @foreach (var batch in medicine.Batches.OrderBy(b => b.ExpiryDate))
+                {
+                    <tr><td>@batch.BatchNumber</td><td>@batch.ExpiryDate</td><td>@batch.QuantityOnHand</td><td>@batch.SellingPrice.ToString("N2")</td>
+                        <td>@(batch.ExpiryDate < today ? "Expired" : batch.ExpiryDate <= today.AddDays(30) ? "Expires within 30 days" : "") <a class="btn btn-sm btn-outline-primary" asp-action="StockHistory" asp-route-id="@batch.Id">Stock history</a></td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        <form asp-action="AddBatch" method="post" class="row g-2 align-items-end">
+            <input type="hidden" name="medicineId" value="@medicine.Id" />
+            <label class="col-sm-6 col-lg-3">Batch number <input class="form-control" name="batchNumber" required maxlength="60" /></label>
+            <label class="col-sm-6 col-lg-3">Expiry date <input class="form-control" name="expiryDate" type="date" required /></label>
+            <label class="col-sm-6 col-lg-3">Quantity received <input class="form-control" name="quantityOnHand" type="number" min="1" required /></label>
+            <label class="col-sm-6 col-lg-3">Unit price (LKR) <input class="form-control" name="sellingPrice" type="number" min="0" step="0.01" required /></label>
+            <div><button class="btn btn-sm btn-outline-primary">Receive stock batch</button></div>
+        </form>
+    </details>
+}

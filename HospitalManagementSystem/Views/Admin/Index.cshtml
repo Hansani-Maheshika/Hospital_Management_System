@@ -1,0 +1,68 @@
+﻿@model HospitalManagementSystem.ViewModels.CreateUserViewModel
+@{
+    ViewData["Title"] = "Staff accounts";
+    var assignmentForm = ViewData["AssignRoleForm"] as HospitalManagementSystem.ViewModels.AssignStaffRoleViewModel
+        ?? new HospitalManagementSystem.ViewModels.AssignStaffRoleViewModel();
+}
+
+<header class="workspace-heading">
+    <h1>Staff accounts</h1>
+    <a class="btn btn-outline-primary" asp-controller="StaffRecovery" asp-action="Index">Reset Password</a>
+</header>
+
+@if (TempData["SuccessMessage"] is string message)
+{
+    <div class="alert alert-success" role="status">
+        <p class="mb-1">@message</p>
+        <p class="mb-0">Username: <strong>@TempData["CreatedUserName"]</strong>. Assigned role: <strong>@TempData["AssignedRole"]</strong>.</p>
+    </div>
+}
+
+<div class="row g-3 align-items-start"><div class="col-xl-6"><section class="content-panel"><h2 class="section-title">Create User</h2>
+<form asp-controller="Admin" asp-action="CreateUser" method="post" asp-antiforgery="true">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="UserName" class="form-label">Username</label>
+        <input asp-for="UserName" class="form-control" autocomplete="off" aria-describedby="username-help" />
+        <div id="username-help" class="form-text">This is the name the staff member will use to sign in. Use a username without spaces, such as hasini01.</div>
+        <span asp-validation-for="UserName" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Password" class="form-label">Password</label>
+        <input asp-for="Password" type="password" class="form-control"
+               autocomplete="new-password" />
+        <span asp-validation-for="Password" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="ConfirmPassword" class="form-label">Confirm password</label>
+        <input asp-for="ConfirmPassword" type="password" class="form-control"
+               autocomplete="new-password" />
+        <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Role" class="form-label"></label>
+        <select asp-for="Role" class="form-select">
+            <option value="">Select a role</option>
+            @foreach (var role in Model.AvailableRoles)
+            {
+                <option value="@role">@role</option>
+            }
+        </select>
+        <span asp-validation-for="Role" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Create User</button>
+</form></section></div>
+<div class="col-xl-6">
+    <partial name="_AssignStaffRole" model="assignmentForm" />
+</div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+

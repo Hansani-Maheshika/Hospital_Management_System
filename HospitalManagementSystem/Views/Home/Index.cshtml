@@ -1,0 +1,52 @@
+@{ ViewData["Title"] = "Staff portal"; ViewData["FullWidthHero"] = true; }
+<section class="portal-hero" aria-labelledby="portal-heading">
+    <div class="portal-hero-copy">
+        <h1 id="portal-heading">Hospital staff portal</h1>
+        <p>Manage patient care, appointments and hospital operations in one place.</p>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <a class="btn btn-light" asp-controller="Dashboard" asp-action="Index">Open dashboard <span aria-hidden="true">&rarr;</span></a>
+        }
+        else
+        {
+            <a class="btn btn-light" asp-controller="Account" asp-action="Login">Staff login <span aria-hidden="true">&rarr;</span></a>
+        }
+    </div>
+</section>
+<section class="portal-services" aria-labelledby="services-heading">
+    <h2 id="services-heading">Hospital services</h2>
+    <div class="service-grid">
+        <article>
+            <span class="metric-icon"><partial name="_UiIcon" model='"Appointments"' /></span>
+            <h3>Registration and appointments</h3>
+            <p>Register patients and book visits using doctor availability.</p>
+        </article>
+        <article>
+            <span class="metric-icon"><partial name="_UiIcon" model='"Admissions"' /></span>
+            <h3>Consultations and admissions</h3>
+            <p>Review patient history, record consultations, and manage admissions.</p>
+        </article>
+        <article>
+            <span class="metric-icon"><partial name="_UiIcon" model='"Laboratory"' /></span>
+            <h3>Laboratory</h3>
+            <p>Review test requests, record sample collection, and finalize results.</p>
+        </article>
+        <article>
+            <span class="metric-icon"><partial name="_UiIcon" model='"Pharmacy"' /></span>
+            <h3>Pharmacy</h3>
+            <p>Dispense prescriptions, receive stock, and track batch expiry.</p>
+        </article>
+        <article>
+            <span class="metric-icon"><partial name="_UiIcon" model='"Billing"' /></span>
+            <h3>Billing and payments</h3>
+            <p>Issue invoices, record payments, and print receipts.</p>
+        </article>
+        <article>
+            <span class="metric-icon"><partial name="_UiIcon" model='"Reports"' /></span>
+            <h3>Staff and reporting</h3>
+            <p>Manage staff accounts and review hospital activity reports.</p>
+        </article>
+    </div>
+</section>
+
+

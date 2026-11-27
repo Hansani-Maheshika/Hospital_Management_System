@@ -1,0 +1,21 @@
+@model MedicalVisit
+@{ ViewData["Title"] = "Medical visit report"; }
+<p class="d-none d-print-block">Hospital Management System</p>
+<h1>Medical visit report</h1>
+<p>@Model.Appointment.Patient.FullName (@Model.Appointment.Patient.PatientNumber)</p>
+<p>Visit #@Model.Id · @HospitalTime.Display(Model.EncounterAt) Asia/Colombo · @Model.Appointment.Doctor.Name</p>
+<h2 class="h4">Diagnosis</h2><p class="workflow-notes">@Model.Diagnosis</p>
+<h2 class="h4">Treatment notes</h2><p class="workflow-notes">@Model.TreatmentNotes</p>
+<h2 class="h4">Prescriptions</h2>
+<ul>@foreach (var p in Model.Prescriptions) { <li>@p.Medicine.Name · @p.Quantity units · @p.Directions</li> }</ul>
+@if (Model.Prescriptions.Count == 0) { <p>No prescription.</p> }
+<h2 class="h4">Laboratory requests</h2>
+@foreach (var order in Model.LabOrders)
+{
+    <p><strong>@order.LaboratoryTest.Name</strong> · @(order.CompletedAt is null ? "Result pending" : HospitalTime.Display(order.CompletedAt.Value))</p>
+    @if (order.CompletedAt is not null) { <p class="workflow-notes">@order.Result</p> }
+}
+@if (Model.LabOrders.Count == 0) { <p>No laboratory request.</p> }
+<partial name="_PrintButton" />
+<a class="btn btn-sm btn-outline-primary d-print-none" asp-action="History" asp-route-id="@Model.Appointment.PatientId">Patient history</a>
+

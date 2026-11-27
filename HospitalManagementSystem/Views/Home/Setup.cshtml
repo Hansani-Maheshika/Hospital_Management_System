@@ -1,0 +1,21 @@
+@model HospitalManagementSystem.ViewModels.DatabaseStatusViewModel
+@{
+    ViewData["Title"] = "Development setup";
+}
+<div class="page-heading mb-4">
+    <p class="eyebrow">Local development only</p>
+    <h1>Development setup</h1>
+    <p>This read-only check shows the current database connection state.</p>
+</div>
+<section class="content-panel p-4" aria-labelledby="database-heading">
+    <h2 id="database-heading" class="h4">PostgreSQL foundation</h2>
+    <p><strong>Status: @Model.State</strong></p>
+    <p>@Model.Message</p>
+    @if (Model.Connected)
+    {
+        <p>Server version: <strong>@Model.ServerVersion</strong></p>
+        <p>Database ownership and restricted role checks passed.</p>
+    }
+    <p class="mb-0">See <code>README.md</code> for local setup instructions. Enter passwords privately in your terminal.</p>
+</section>
+<p class="mt-4"><a asp-action="Setup" class="btn btn-outline-primary">Check again</a> <a asp-action="Index" class="btn btn-outline-primary">Back to home</a></p>

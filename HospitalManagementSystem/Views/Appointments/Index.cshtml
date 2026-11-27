@@ -1,0 +1,124 @@
+﻿@model AppointmentDay
+@{
+    var showUpcoming = ViewData["ShowUpcoming"] is true;
+    var reception = User.IsInRole(HospitalRoles.Receptionist);
+    ViewData["Title"] = reception ? "Appointment day view" : "My appointments";
+}
+<header class="workspace-heading">
+    <h1>@ViewData["Title"]</h1>
+    <a class="btn btn-outline-primary" asp-action="Calendar" asp-route-month="@Model.Day.ToString("yyyy-MM-dd")"
+       asp-route-doctorId="@Model.DoctorId" asp-route-patientId="@Model.Patient?.Id" asp-route-editId="@Model.Editing?.Id">Month calendar</a>
+</header>
+<p>Times are in Asia/Colombo.</p>
+<partial name="_WorkflowFeedback" />
+@if (Model.Patient is { } patient)
+{
+    <p>@(Model.Editing is null ? "Booking for" : "Rescheduling for") <strong>@patient.FullName</strong> (@patient.PatientNumber)</p>
+}
+else if (reception)
+{
+    <p><a class="btn btn-sm btn-outline-primary" asp-controller="Patients" asp-action="Index">Find a patient to book an appointment</a></p>
+}
+<form method="get" class="row g-2 align-items-end mb-3 content-panel">
+    @if (Model.Patient is not null) { <input type="hidden" name="patientId" value="@Model.Patient.Id" /> }
+    @if (Model.Editing is not null) { <input type="hidden" name="editId" value="@Model.Editing.Id" /> }
+    <label class="col-sm-4">Date <input class="form-control" type="date" name="day" value="@Model.Day.ToString("yyyy-MM-dd")" required /></label>
+    <label class="col-sm-4">Doctor
+        <select class="form-select" name="doctorId">
+            <option value="">All available to your role</option>
+            @foreach (var doctor in Model.Doctors) { <option value="@doctor.Id" selected="@(doctor.Id == Model.DoctorId)">@doctor.Name</option> }
+        </select>
+    </label>
+    <div class="col-sm-4"><button class="btn btn-outline-primary">Show day</button></div>
+</form>
+@if (reception)
+{
+    <h2 class="h4">Available slots</h2>
+    @if (Model.Patient is null)
+    {
+        <p class="text-muted">Choose a patient from Patients to book one of these slots.</p>
+    }
+    @if (Model.Schedules.Count == 0)
+    {
+        <p class="empty-state">No doctor availability has been added for this date.</p>
+    }
+    var now = DateTime.UtcNow;
+    var hasOpenSlots = false;
+    @foreach (var doctor in Model.Doctors)
+    {
+        var openSlots = Model.Schedules.Where(schedule => schedule.DoctorId == doctor.Id)
+            .SelectMany(schedule => Enumerable.Range(0, (int)((schedule.EndsAt - schedule.StartsAt).TotalMinutes / schedule.SlotMinutes))
+                .Select(index => (Schedule: schedule, Start: schedule.StartsAt.AddMinutes(index * schedule.SlotMinutes))))
+            .Where(slot => slot.Start >= now && !Model.Appointments.Any(a =>
+                a.DoctorId == doctor.Id && a.Id != Model.Editing?.Id && a.Status != AppointmentStatus.Cancelled
+                && a.StartsAt < slot.Start.AddMinutes(slot.Schedule.SlotMinutes) && a.EndsAt > slot.Start))
+            .ToList();
+        if (openSlots.Count == 0)
+        {
+            continue;
+        }
+        hasOpenSlots = true;
+        <section class="content-panel mb-3">
+            <h3 class="h5">@doctor.Name</h3>
+            <div class="d-flex flex-wrap gap-2">
+                @foreach (var slot in openSlots)
+                {
+                    var time = HospitalTime.Local(slot.Start).ToString("HH:mm");
+                    if (Model.Patient is null)
+                    {
+                        <span class="status-pill">@time</span>
+                    }
+                    else
+                    {
+                        <form asp-action="Book" asp-route-id="@Model.Editing?.Id" method="post">
+                            <input type="hidden" name="patientId" value="@Model.Patient.Id" />
+                            <input type="hidden" name="scheduleId" value="@slot.Schedule.Id" />
+                            <input type="hidden" name="startsAt" value="@HospitalTime.Local(slot.Start).ToString("yyyy-MM-ddTHH:mm")" />
+                            <button class="btn btn-sm btn-outline-primary" aria-label="@($"{(Model.Editing is null ? "Book" : "Move to")} {time} with {doctor.Name}")">@(Model.Editing is null ? "Book" : "Move to") @time</button>
+                        </form>
+                    }
+                }
+            </div>
+        </section>
+    }
+    if (Model.Schedules.Count > 0 && !hasOpenSlots)
+    {
+        <p class="empty-state">There are no open slots for this date. Try another date or doctor.</p>
+    }
+}
+<h2 class="h4">@(showUpcoming ? "Upcoming bookings" : "Appointments")</h2>
+@if (!reception && !showUpcoming) { <a class="btn btn-sm btn-outline-primary mb-2" asp-action="Index">Show upcoming bookings</a> }
+<div class="table-responsive" tabindex="0" role="region" aria-label="Appointments">
+    <table class="table">
+        <thead><tr><th scope="col">Date and time</th><th scope="col">Patient</th><th scope="col">Doctor</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
+        <tbody>
+        @foreach (var a in Model.Appointments)
+        {
+            <tr>
+                <td><strong>@HospitalTime.Local(a.StartsAt).ToString("dd MMM yyyy")</strong><br />@HospitalTime.Local(a.StartsAt).ToString("HH:mm")</td>
+                <td>@a.Patient.FullName<br /><small>@a.Patient.PatientNumber</small></td>
+                <td>@a.Doctor.Name</td><td><span class="status-pill" data-status="@a.Status">@(a.Status == AppointmentStatus.NoShow ? "No-show" : a.Status.ToString())</span></td>
+                <td><div class="d-flex flex-wrap gap-2 align-items-center">
+                @if (reception && a.Status == AppointmentStatus.Booked)
+                {
+                    <a class="btn btn-sm btn-outline-primary" asp-action="Index" asp-route-editId="@a.Id" asp-route-doctorId="@a.DoctorId" asp-route-day="@Model.Day.ToString("yyyy-MM-dd")">Reschedule</a>
+                    <form asp-action="Cancel" asp-route-id="@a.Id" method="post" class="d-inline"><button class="btn btn-sm btn-outline-danger">Cancel booking</button></form>
+                    @if (a.EndsAt <= DateTime.UtcNow)
+                    {
+                        <form asp-action="MarkNoShow" asp-route-id="@a.Id" method="post" class="d-inline">
+                            <button class="btn btn-sm btn-outline-secondary">Mark no-show</button>
+                        </form>
+                    }
+                }
+                @if (User.IsInRole(HospitalRoles.Doctor) && (a.Status is AppointmentStatus.Booked or AppointmentStatus.Completed))
+                {
+                    <a class="btn btn-sm btn-outline-primary" asp-controller="Visits" asp-action="Consult" asp-route-id="@a.Id">@(a.Status == AppointmentStatus.Completed ? "Visit report" : "Open consultation")</a>
+                    <a class="btn btn-sm btn-outline-primary d-print-none" asp-controller="Visits" asp-action="History" asp-route-id="@a.PatientId">Patient history</a>
+                }
+                </div></td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+@if (Model.Appointments.Count == 0) { <p class="empty-state">@(showUpcoming ? "No upcoming bookings. Choose a date or use the month calendar to see other appointments." : "No appointments on this day.")</p> }

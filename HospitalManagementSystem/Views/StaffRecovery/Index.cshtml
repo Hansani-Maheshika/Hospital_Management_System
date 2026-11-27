@@ -1,0 +1,19 @@
+@model StaffRecoveryViewModel
+@{ ViewData["Title"] = "Reset staff password"; }
+
+<h1>Reset staff password</h1>
+<partial name="_WorkflowFeedback" />
+<form method="post" asp-action="Index" class="content-panel form-stack">
+    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+    <p>Verify the staff member's identity using your hospital's procedure before helping them recover their account.</p>
+    <label asp-for="Username" class="form-label">Staff username</label>
+    <input asp-for="Username" class="form-control mb-3" autocomplete="off" required />
+    <div class="form-check mb-3">
+        <input asp-for="Verified" class="form-check-input" />
+        <label asp-for="Verified" class="form-check-label">I verified the staff member's identity.</label>
+    </div>
+    <label for="staff-recovery-password" class="form-label">Your Administrator password</label>
+    <input id="staff-recovery-password" type="password" name="CurrentPassword" autocomplete="current-password" class="form-control mb-3" required />
+    <button type="submit" class="btn btn-primary">Issue temporary password</button>
+</form>
+

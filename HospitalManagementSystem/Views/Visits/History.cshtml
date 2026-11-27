@@ -1,0 +1,43 @@
+@model ClinicalHistory
+@{ ViewData["Title"] = "Patient history"; }
+<h1>Patient history</h1>
+<p>@Model.Patient.FullName (@Model.Patient.PatientNumber)</p>
+<dl class="content-panel">
+    <dt>Date of birth</dt><dd>@Model.Patient.DateOfBirth?.ToString("yyyy-MM-dd")</dd>
+    <dt>Sex</dt><dd>@Model.Patient.Sex</dd>
+    <dt>Phone</dt><dd>@Model.Patient.Phone</dd>
+    <dt>Address</dt><dd>@Model.Patient.Address</dd>
+</dl>
+<h2 class="section-title">My recorded visits</h2>
+<ul>
+    @foreach (var visit in Model.Visits)
+    {
+        <li><a class="btn btn-sm btn-outline-primary" asp-action="Report" asp-route-id="@visit.Id">@HospitalTime.Display(visit.EncounterAt) outpatient visit</a></li>
+    }
+</ul>
+@if (Model.Visits.Count == 0) { <p>No recorded visits in your scope.</p> }
+<h2 class="section-title">My inpatient admissions</h2>
+@if (Model.Admissions.Count == 0)
+{
+    <p>No admissions in your scope.</p>
+}
+@foreach (var admission in Model.Admissions)
+{
+    <section class="content-panel mb-3">
+        <h3 class="h5">Admission #@admission.Id</h3>
+        <p>Admitted @HospitalTime.Display(admission.AdmittedAt) · Ward @admission.Ward · Bed @admission.Bed</p>
+        @if (admission.DischargedAt is { } discharged)
+        {
+            <p>Discharged @HospitalTime.Display(discharged)</p>
+            <p class="workflow-notes mb-0">@admission.DischargeSummary</p>
+        }
+        else
+        {
+            <p class="mb-0">Currently admitted</p>
+        }
+    </section>
+}
+<div class="form-actions mt-3">
+    <a class="btn btn-outline-primary" asp-controller="Appointments" asp-action="Index">My appointments</a>
+    <a class="btn btn-outline-primary" asp-controller="Documents" asp-action="Index" asp-route-id="@Model.Patient.Id">Registration documents</a>
+</div>

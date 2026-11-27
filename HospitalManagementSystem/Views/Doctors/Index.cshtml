@@ -1,0 +1,88 @@
+﻿@model DoctorSetup
+@{ ViewData["Title"] = User.IsInRole(HospitalRoles.Administrator) ? "Doctors and departments" : "My availability"; }
+<h1>@ViewData["Title"]</h1>
+<partial name="_WorkflowFeedback" />
+@if (User.IsInRole(HospitalRoles.Administrator))
+{
+<div class="row g-4">
+    <section class="col-lg-4">
+        <h2 class="h4">Departments</h2>
+        <form asp-action="Department" method="post">
+            <label>Department name <input name="name" class="form-control" required maxlength="100" /></label>
+            <button class="btn btn-primary mt-2">Add department</button>
+        </form>
+        <ul class="mt-2">@foreach (var d in Model.Departments) { <li>@d.Name</li> }</ul>
+    </section>
+    <section class="col-lg-8">
+        <h2 class="h4">Doctor profiles</h2>
+        <form asp-action="Profile" method="post" class="border rounded p-3 mb-3">
+            <div class="row g-2">
+                <label class="col-md-6">Doctor name <input class="form-control" name="Name" required maxlength="120" /></label>
+                <label class="col-md-6">Registration number <input class="form-control" name="RegistrationNumber" required maxlength="60" /></label>
+                <label class="col-md-6">Doctor login
+                    <select class="form-select" name="UserId" required>
+                        <option value="">Select a login</option>
+                        @foreach (var login in Model.Logins.Where(l => !Model.Doctors.Any(d => d.UserId == l.Id))) { <option value="@login.Id">@login.UserName</option> }
+                    </select>
+                </label>
+                <label class="col-md-6">Department
+                    <select class="form-select" name="DepartmentId" required>
+                        <option value="">Select a department</option>
+                        @foreach (var d in Model.Departments) { <option value="@d.Id">@d.Name</option> }
+                    </select>
+                </label>
+                <label class="col-md-6">Consultation fee (LKR) <input class="form-control" name="ConsultationPrice" type="number" min="0" step="0.01" required /></label>
+            </div>
+            <button class="btn btn-primary mt-3">Add doctor profile</button>
+        </form>
+        @foreach (var doctor in Model.Doctors)
+        {
+            <details class="border rounded p-3 mb-2"><summary>@doctor.Name (@doctor.User.UserName) · @doctor.Department.Name</summary>
+                <form asp-action="Profile" asp-route-id="@doctor.Id" method="post" class="mt-2">
+                    <input type="hidden" name="UserId" value="@doctor.UserId" />
+                    <div class="row g-2">
+                        <label class="col-md-6">Doctor name <input class="form-control" name="Name" value="@doctor.Name" required maxlength="120" /></label>
+                        <label class="col-md-6">Registration number <input class="form-control" name="RegistrationNumber" value="@doctor.RegistrationNumber" required maxlength="60" /></label>
+                        <label class="col-md-6">Department
+                            <select class="form-select" name="DepartmentId" required>
+                                @foreach (var d in Model.Departments) { <option value="@d.Id" selected="@(d.Id == doctor.DepartmentId)">@d.Name</option> }
+                            </select>
+                        </label>
+                        <label class="col-md-6">Consultation fee (LKR) <input class="form-control" name="ConsultationPrice" value="@doctor.ConsultationPrice" type="number" min="0" step="0.01" required /></label>
+                    </div>
+                    <button class="btn btn-primary mt-2">Update doctor profile</button>
+                </form>
+            </details>
+        }
+    </section>
+</div>
+}
+<section class="mt-4">
+    <h2>Doctor availability</h2>
+    <p>Times are in Asia/Colombo. An availability window must start and end on the same day.</p>
+    @if (Model.Doctors.Count == 0) { <p>A doctor profile is required before adding availability.</p> }
+    else
+    {
+    <form asp-action="Schedule" method="post" class="row g-2 align-items-end mb-3">
+        <label class="col-md-3">Doctor
+            <select class="form-select" name="doctorId" required>
+                @foreach (var d in Model.Doctors) { <option value="@d.Id">@d.Name</option> }
+            </select>
+        </label>
+        <label class="col-md-3">Starts <input class="form-control" name="startsAt" type="datetime-local" required /></label>
+        <label class="col-md-3">Ends <input class="form-control" name="endsAt" type="datetime-local" required /></label>
+        <label class="col-md-3">Minutes per slot <input class="form-control" name="slotMinutes" type="number" min="5" max="120" value="30" required /></label>
+        <div><button class="btn btn-primary">Add availability</button></div>
+    </form>
+    }
+    <ul class="list-group">
+        @foreach (var schedule in Model.Schedules)
+        {
+            <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <span>@schedule.Doctor.Name · @HospitalTime.Display(schedule.StartsAt) to @HospitalTime.Display(schedule.EndsAt) · @schedule.SlotMinutes minutes</span>
+                <form asp-action="RemoveSchedule" asp-route-id="@schedule.Id" method="post"><button class="btn btn-sm btn-outline-danger">Remove unused window</button></form>
+            </li>
+        }
+    </ul>
+</section>
+

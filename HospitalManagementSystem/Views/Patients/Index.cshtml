@@ -1,0 +1,32 @@
+@model PatientList
+@{ ViewData["Title"] = "Patients"; }
+<header class="workspace-heading">
+    <h1>Patients</h1>
+    <a class="btn btn-primary" asp-action="Edit">Register patient</a>
+</header>
+<form method="get" class="content-panel mb-3">
+    <label for="search" class="form-label">Name or hospital number</label>
+    <div class="d-flex flex-wrap gap-2">
+        <input id="search" type="search" class="form-control flex-grow-1 w-auto" name="search" value="@Model.Search" />
+        <button class="btn btn-outline-primary">Search</button>
+        @if (!string.IsNullOrWhiteSpace(Model.Search)) { <a class="btn btn-outline-primary" asp-action="Index">Clear search</a> }
+    </div>
+</form>
+<div class="table-responsive" tabindex="0" role="region" aria-label="Patient records">
+    <table class="table">
+        <thead><tr><th scope="col">Hospital number</th><th scope="col">Name</th><th scope="col">Actions</th></tr></thead>
+        <tbody>
+        @foreach (var patient in Model.Patients)
+        {
+            <tr><td>@patient.PatientNumber</td><td>@patient.FullName</td>
+                <td><a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@patient.Id">Registration details</a></td></tr>
+        }
+        </tbody>
+    </table>
+</div>
+@if (Model.Patients.Count == 0) { <p class="empty-state mt-3">No patients found. Try a different name or hospital number.</p> }
+<nav class="mt-3" aria-label="Patient pages">
+    @if (Model.Page > 1) { <a class="btn btn-sm btn-outline-primary" asp-route-page="@(Model.Page - 1)" asp-route-search="@Model.Search">Previous</a> }
+    <span class="mx-2">Page @Model.Page</span>
+    @if (Model.HasNext) { <a class="btn btn-sm btn-outline-primary" asp-route-page="@(Model.Page + 1)" asp-route-search="@Model.Search">Next</a> }
+</nav>

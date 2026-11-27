@@ -1,0 +1,61 @@
+﻿@model DashboardRoleViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    var hasOverview = Model.Summaries.Count > 0 || Model.PharmacyAlerts is not null;
+}
+<header class="workspace-heading">
+    <div>
+        <h1>Dashboard</h1>
+        <p>Welcome, @Model.UserName@if (Model.Roles.Count > 0) { <text> · @string.Join(", ", Model.Roles)</text> }</p>
+    </div>
+    @if (hasOverview)
+    {
+        <time datetime="@HospitalTime.Today.ToString("yyyy-MM-dd")">@HospitalTime.Today.ToString("dd MMM yyyy") · Asia/Colombo</time>
+    }
+</header>
+<partial name="_WorkflowFeedback" />
+@if (Model.Roles.Count == 0)
+{
+    <p class="alert alert-info"><strong>No role assigned.</strong> Contact your administrator for staff access.</p>
+}
+@if (hasOverview)
+{
+    <section class="mb-4" aria-labelledby="summary-heading">
+        <h2 id="summary-heading" class="section-title">Overview</h2>
+        <div class="summary-grid">
+            @foreach (var card in Model.Summaries)
+            {
+                var icon = card.Label switch
+                {
+                    "Total patients" => "Patients",
+                    "Today's appointments" => "Appointments",
+                    _ when card.Label.StartsWith("Revenue") => "Billing",
+                    _ when card.Label.StartsWith("Pending laboratory") => "Laboratory",
+                    _ => "Pharmacy"
+                };
+                <article class="summary-card">
+                    <span class="metric-icon"><partial name="_UiIcon" model="@icon" /></span>
+                    <h2 class="metric-label">@card.Label</h2>
+                    <p class="metric-value">@card.Value</p>
+                </article>
+            }
+            @if (Model.PharmacyAlerts is { } alerts)
+            {
+                <article class="summary-card pharmacy-alert-card" aria-labelledby="pharmacy-alert-heading">
+                    <span class="metric-icon"><partial name="_UiIcon" model='"Pharmacy"' /></span>
+                    <h3 id="pharmacy-alert-heading" class="section-title">Pharmacy alerts</h3>
+                    <dl class="pharmacy-alert-metrics">
+                        <div>
+                            <dt>Medicines at or below the reorder level</dt>
+                            <dd class="metric-value">@alerts.LowStockCount</dd>
+                        </div>
+                        <div>
+                            <dt>Batches in stock already expired or expiring within 30 days</dt>
+                            <dd class="metric-value">@alerts.ExpiryCount</dd>
+                        </div>
+                    </dl>
+                </article>
+            }
+        </div>
+    </section>
+}

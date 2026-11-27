@@ -1,0 +1,28 @@
+@model LoginViewModel
+@{ ViewData["Title"] = "Staff login"; }
+
+<div class="login-shell">
+    <div class="login-intro">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <p class="login-brand">Hospital Management System</p>
+        <h1>Staff login</h1>
+        <p>Use your assigned username and password to open your workspace.</p>
+        <a class="btn btn-sm btn-outline-primary" asp-controller="Home" asp-action="Index">Back to home</a>
+    </div>
+    <form class="content-panel login-form" asp-controller="Account" asp-action="Login" method="post">
+        <partial name="_WorkflowFeedback" />
+        <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+        <div class="mb-3">
+            <label asp-for="UserName" class="form-label">Username</label>
+            <input asp-for="UserName" class="form-control" autocomplete="username" required />
+            <span asp-validation-for="UserName" class="text-danger"></span>
+        </div>
+        <div class="mb-4">
+            <label asp-for="Password" class="form-label">Password</label>
+            <input asp-for="Password" type="password" class="form-control" autocomplete="current-password" required />
+            <span asp-validation-for="Password" class="text-danger"></span>
+        </div>
+        <button type="submit" class="btn btn-primary w-100">Login</button>
+        <p class="login-help"><a class="btn btn-outline-primary" asp-action="ForgotPassword">Forgot Password?</a></p>
+    </form>
+</div>

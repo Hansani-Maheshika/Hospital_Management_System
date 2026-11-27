@@ -1,0 +1,38 @@
+﻿@model List<Appointment>
+@{ ViewData["Title"] = "Consultations and records"; }
+
+<header class="workspace-heading">
+    <div>
+        <h1>Consultations and records</h1>
+        <p>Open a consultation to record treatment, prescribe medicine or request lab tests. Use visit reports to review results.</p>
+    </div>
+    <a class="btn btn-outline-primary" asp-controller="Appointments" asp-action="Index">Appointment day view</a>
+</header>
+@if (Model.Count == 0)
+{
+    <p class="empty-state">There are no assigned visits yet.</p>
+}
+else
+{
+    <div class="table-responsive" tabindex="0" role="region" aria-label="Assigned visits">
+        <table class="table">
+            <thead><tr><th scope="col">Appointment</th><th scope="col">Patient</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
+            <tbody>
+            @foreach (var appointment in Model)
+            {
+                <tr>
+                    <td>@HospitalTime.Display(appointment.StartsAt)</td>
+                    <td>@appointment.Patient.FullName<br /><small>@appointment.Patient.PatientNumber</small></td>
+                    <td><span class="status-pill" data-status="@appointment.Status">@appointment.Status</span></td>
+                    <td>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a class="btn btn-sm btn-outline-primary" asp-action="Consult" asp-route-id="@appointment.Id">@(appointment.Status == AppointmentStatus.Completed ? "Visit report" : "Open consultation")</a>
+                            <a class="btn btn-sm btn-outline-primary" asp-action="History" asp-route-id="@appointment.PatientId">Patient history</a>
+                        </div>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

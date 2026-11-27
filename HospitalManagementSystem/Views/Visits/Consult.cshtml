@@ -1,0 +1,32 @@
+@model ConsultationPage
+@{ ViewData["Title"] = "Consultation"; }
+<h1>Consultation</h1>
+<p><strong>@Model.Appointment.Patient.FullName</strong> (@Model.Appointment.Patient.PatientNumber)</p>
+<p>Appointment @HospitalTime.Display(Model.Appointment.StartsAt) · Asia/Colombo</p>
+<p><a class="btn btn-sm btn-outline-primary" asp-action="History" asp-route-id="@Model.Appointment.PatientId">Patient history</a></p>
+<form class="content-panel form-stack" asp-action="Consult" asp-route-id="@Model.Appointment.Id" method="post">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <label class="d-block mb-3">Diagnosis <input class="form-control" name="Diagnosis" value="@Model.Input.Diagnosis" maxlength="500" required /></label>
+    <label class="d-block mb-3">Treatment notes <textarea class="form-control" name="TreatmentNotes" rows="4" maxlength="4000" required>@Model.Input.TreatmentNotes</textarea></label>
+    <fieldset class="border rounded p-3 mb-3">
+        <legend class="h5">Prescription (optional)</legend>
+        <div class="row g-2">
+            <label class="col-md-4">Medicine
+                <select class="form-select" name="MedicineId">
+                    <option value="">None</option>
+                    @foreach (var medicine in Model.Medicines) { <option value="@medicine.Id" selected="@(medicine.Id == Model.Input.MedicineId)">@medicine.Name</option> }
+                </select>
+            </label>
+            <label class="col-md-5">Directions <input class="form-control" name="Directions" value="@Model.Input.Directions" maxlength="500" /></label>
+            <label class="col-md-3">Quantity <input class="form-control" name="Quantity" value="@Model.Input.Quantity" type="number" min="1" max="10000" /></label>
+        </div>
+    </fieldset>
+    <label class="d-block mb-3">Laboratory test (optional)
+        <select class="form-select" name="LaboratoryTestId">
+            <option value="">None</option>
+            @foreach (var test in Model.Tests) { <option value="@test.Id" selected="@(test.Id == Model.Input.LaboratoryTestId)">@test.Name</option> }
+        </select>
+    </label>
+    <button class="btn btn-primary">Complete consultation</button>
+</form>
+

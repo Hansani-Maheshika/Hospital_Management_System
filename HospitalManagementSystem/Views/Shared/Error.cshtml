@@ -1,0 +1,9 @@
+@model ErrorViewModel
+@{ ViewData["Title"] = "Something went wrong"; }
+<section class="content-panel p-4">
+    <h1>Something went wrong</h1>
+    <p>Please try again. If the problem continues, keep the request reference below for troubleshooting.</p>
+    @if (Model.ShowRequestId) { <p>Request reference: <code>@Model.RequestId</code></p> }
+    <a asp-controller="@(User.Identity?.IsAuthenticated == true ? "Dashboard" : "Home")" asp-action="Index" class="btn btn-primary">@(User.Identity?.IsAuthenticated == true ? "Return to dashboard" : "Return home")</a>
+</section>
+

@@ -1,0 +1,19 @@
+@model string
+@{
+    var path = Model switch
+    {
+        "Dashboard" => "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
+        "Appointments" => "M4 5h16v16H4z M8 2v6 M16 2v6 M4 10h16 M8 15h3",
+        "Laboratory" => "M9 3h6 M10 3v7l-5 8a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-8V3 M8 15h8",
+        "Pharmacy" => "M8 3h8v4H8z M7 7h10v14H7z M9 13h6 M12 10v6",
+        "Billing" => "M5 3h14v18l-3-2-4 2-4-2-3 2z M8 8h8 M8 12h8 M8 16h4",
+        "Logout" => "M11 4H4v16h7 M10 12h10 M16 8l4 4-4 4",
+        "Admissions" => "M3 6v14 M21 15v5 M3 16h18v-4H9v4 M6 10h1",
+        "Reports" => "M4 20h16 M7 16v-4 M12 16V5 M17 16V9",
+        _ => "M5 4h14v16H5z M8 8h8 M8 12h8 M8 16h5"
+    };
+}
+<svg class="ui-icon" aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+    <path d="@path" />
+</svg>
+

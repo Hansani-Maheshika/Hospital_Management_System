@@ -1,0 +1,12 @@
+@model string
+@{ ViewData["Title"] = "Your recovery code"; var groupedCode = string.Join("-", Model.Chunk(6).Select(group => new string(group))); }
+<h1>Your recovery code</h1>
+<div class="content-panel form-stack">
+    <p>Save this code somewhere private. You can use it once to reset your password.</p>
+    <p><code id="recovery-code">@groupedCode</code></p>
+    <button type="button" class="btn btn-primary mb-3" data-copy-recovery hidden>Copy recovery code</button>
+    <p id="copy-recovery-status" role="status"></p>
+    <a class="btn btn-sm btn-outline-primary" asp-action="ChangePassword">Back to password recovery</a>
+</div>
+
+

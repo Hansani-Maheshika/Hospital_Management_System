@@ -1,0 +1,9 @@
+@model int
+@{ ViewData["Title"] = Model == 404 ? "Page not found" : "Request could not be completed"; }
+<section class="content-panel p-4">
+
+    <h1>@ViewData["Title"]</h1>
+    <p>@(Model == 404 ? "Check the address or return to the main page." : "Try again or return to the main page.")</p>
+    <a asp-controller="@(User.Identity?.IsAuthenticated == true ? "Dashboard" : "Home")" asp-action="Index" class="btn btn-primary">@(User.Identity?.IsAuthenticated == true ? "Return to dashboard" : "Return home")</a>
+</section>
+

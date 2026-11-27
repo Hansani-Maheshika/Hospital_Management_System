@@ -1,0 +1,38 @@
+@model HospitalManagementSystem.Controllers.EmployeePage
+@{ ViewData["Title"] = "Employees"; }
+<h1>Employees</h1>
+<partial name="_WorkflowFeedback" />
+<form asp-action="Save" asp-route-id="@Model.Selected?.Id" method="post" class="row g-2 align-items-end mb-4">
+    <label class="col-md-3">Employee number <input name="EmployeeNumber" class="form-control" value="@Model.Selected?.EmployeeNumber" required maxlength="40" /></label>
+    <label class="col-md-3">Full name <input name="FullName" class="form-control" value="@Model.Selected?.FullName" required maxlength="120" /></label>
+    <label class="col-md-3">Job title <input name="JobTitle" class="form-control" value="@Model.Selected?.JobTitle" required maxlength="80" /></label>
+    <label class="col-md-3">Department
+        <select name="DepartmentId" class="form-select" required>
+            <option value="">Choose department</option>
+            @foreach (var d in Model.Departments) { <option value="@d.Id" selected="@(Model.Selected?.DepartmentId == d.Id)">@d.Name</option> }
+        </select>
+    </label>
+    <div><button class="btn btn-primary">@(Model.Selected is null ? "Register employee" : "Save employee")</button></div>
+</form>
+@if (Model.Selected is { } employee)
+{
+    <a class="btn btn-sm btn-outline-primary" asp-action="Index">Register another employee</a>
+    <h2 class="h4 mt-3">Attendance for @employee.FullName</h2>
+    <form asp-action="RecordAttendance" asp-route-id="@employee.Id" method="post" class="row g-2 align-items-end mb-3">
+        <label class="col-sm-3">Work date <input type="date" name="workDate" class="form-control" required /></label>
+        <label class="col-sm-3">Check-in <input type="time" name="checkIn" class="form-control" required /></label>
+        <label class="col-sm-3">Check-out <input type="time" name="checkOut" class="form-control" required /></label>
+        <div class="col-sm-3"><button class="btn btn-outline-primary">Record attendance</button></div>
+    </form>
+    <ul>@foreach (var attendance in Model.Attendance) { <li>@attendance.WorkDate · @attendance.CheckIn to @attendance.CheckOut</li> }</ul>
+    <h2 class="h4">Approved leave</h2>
+    <form asp-action="RecordLeave" asp-route-id="@employee.Id" method="post" class="row g-2 align-items-end mb-3">
+        <label class="col-sm-3">Start date <input type="date" name="starts" class="form-control" required /></label>
+        <label class="col-sm-3">End date <input type="date" name="ends" class="form-control" required /></label>
+        <label class="col-sm-3">Leave type <input name="leaveType" class="form-control" maxlength="80" required /></label>
+        <div class="col-sm-3"><button class="btn btn-outline-primary">Record approved leave</button></div>
+    </form>
+    <ul>@foreach (var leave in Model.Leave) { <li>@leave.LeaveType · @leave.Starts to @leave.Ends</li> }</ul>
+}
+<h2 class="h4 mt-4">Employee directory</h2>
+<ul>@foreach (var e in Model.Employees) { <li><a class="btn btn-sm btn-outline-primary" asp-action="Index" asp-route-id="@e.Id">@e.FullName (@e.EmployeeNumber)</a> · @e.JobTitle · @e.Department.Name</li> }</ul>

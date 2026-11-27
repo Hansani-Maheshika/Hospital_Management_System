@@ -1,0 +1,38 @@
+﻿@model List<StockMovement>
+@{
+    var batch = (MedicineBatch)ViewData["Batch"]!;
+    ViewData["Title"] = "Stock history";
+}
+<header class="workspace-heading">
+    <div><h1>Stock history</h1><p>@batch.Medicine.Name · Batch @batch.BatchNumber · @batch.QuantityOnHand units on hand</p></div>
+    <a class="btn btn-outline-primary" asp-action="Index">Back to pharmacy</a>
+</header>
+<partial name="_WorkflowFeedback" />
+<form asp-action="AdjustStock" asp-route-id="@batch.Id" method="post" class="content-panel form-stack mb-4">
+    <input type="hidden" name="requestId" value="@Guid.NewGuid()" />
+    <h2 class="section-title">Adjust stock</h2>
+    <label class="form-label" for="change">Change in units</label>
+    <input id="change" name="change" type="number" class="form-control mb-2" required />
+    <p class="form-text">Use a positive number to add units or a negative number to remove units.</p>
+    <label class="form-label" for="reason">Reason</label>
+    <input id="reason" name="reason" class="form-control mb-3" maxlength="160" required />
+    <button class="btn btn-primary">Save adjustment</button>
+</form>
+@if (Model.Count == 0)
+{
+    <p class="empty-state">There are no recorded movements for this batch yet. Older stock is included in the current balance.</p>
+}
+else
+{
+    <div class="table-responsive" tabindex="0" role="region" aria-label="Stock movements">
+        <table class="table">
+            <thead><tr><th scope="col">Time (Asia/Colombo)</th><th scope="col">Reason</th><th scope="col">Change</th><th scope="col">Balance</th></tr></thead>
+            <tbody>
+                @foreach (var movement in Model)
+                {
+                    <tr><td>@HospitalTime.Display(movement.OccurredAt)</td><td>@movement.Reason</td><td>@movement.Change.ToString("+0;-0")</td><td>@movement.Balance</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

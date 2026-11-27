@@ -1,0 +1,60 @@
+@model AppointmentCalendar
+@using System.Globalization
+@{
+    ViewData["Title"] = "Appointment calendar";
+    var offset = ((int)Model.Month.DayOfWeek + 6) % 7;
+    var days = DateTime.DaysInMonth(Model.Month.Year, Model.Month.Month);
+    string DayLink(DateOnly day) => day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+}
+<header class="workspace-heading">
+    <div><h1>Appointment calendar</h1><p>Select a date to open the appointment day view.</p></div>
+    <a class="btn btn-outline-primary" asp-action="Index" asp-route-day="@DayLink(Model.Month)"
+       asp-route-doctorId="@Model.DoctorId" asp-route-patientId="@Model.PatientId" asp-route-editId="@Model.EditId">Day view</a>
+</header>
+<form asp-action="Calendar" method="get" class="content-panel mb-3">
+    <input type="hidden" name="month" value="@DayLink(Model.Month)" />
+    <input type="hidden" name="patientId" value="@Model.PatientId" />
+    <input type="hidden" name="editId" value="@Model.EditId" />
+    <label class="form-label" for="calendar-doctor">Doctor</label>
+    <div class="d-flex flex-wrap gap-2">
+        <select class="form-select w-auto" id="calendar-doctor" name="doctorId">
+            <option value="">All available to your role</option>
+            @foreach (var doctor in Model.Doctors) { <option value="@doctor.Id" selected="@(doctor.Id == Model.DoctorId)">@doctor.Name</option> }
+        </select>
+        <button class="btn btn-outline-primary">Show appointments</button>
+    </div>
+</form>
+<div class="workspace-heading">
+    <h2 class="h4 mb-0">@Model.Month.ToString("MMMM yyyy", CultureInfo.InvariantCulture)</h2>
+    <nav aria-label="Calendar months" class="d-flex gap-2 flex-wrap">
+        @if (Model.Month > new DateOnly(2000, 1, 1))
+        {
+            <a class="btn btn-sm btn-outline-primary" asp-action="Calendar" asp-route-month="@DayLink(Model.Month.AddMonths(-1))"
+               asp-route-doctorId="@Model.DoctorId" asp-route-patientId="@Model.PatientId" asp-route-editId="@Model.EditId">Previous month</a>
+        }
+        @if (Model.Month < new DateOnly(9998, 12, 1))
+        {
+            <a class="btn btn-sm btn-outline-primary" asp-action="Calendar" asp-route-month="@DayLink(Model.Month.AddMonths(1))"
+               asp-route-doctorId="@Model.DoctorId" asp-route-patientId="@Model.PatientId" asp-route-editId="@Model.EditId">Next month</a>
+        }
+    </nav>
+</div>
+<div class="appointment-calendar">
+    @foreach (var label in new[] { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" })
+    {
+        <span class="calendar-weekday" aria-hidden="true">@label</span>
+    }
+    @for (var gap = 0; gap < offset; gap++) { <span aria-hidden="true"></span> }
+    @for (var i = 0; i < days; i++)
+    {
+        var day = Model.Month.AddDays(i);
+        var count = Model.Counts.GetValueOrDefault(day);
+        <a class="calendar-day" asp-action="Index" asp-route-day="@DayLink(day)" asp-route-doctorId="@Model.DoctorId"
+           asp-route-patientId="@Model.PatientId" asp-route-editId="@Model.EditId"
+           aria-current="@(day == HospitalTime.Today ? "date" : null)"
+           aria-label="@day.ToString("dddd, d MMMM yyyy", CultureInfo.InvariantCulture), @count appointments">
+            <strong>@day.Day</strong>
+            <span>@count<span class="d-none d-sm-inline"> booked or recorded</span></span>
+        </a>
+    }
+</div>

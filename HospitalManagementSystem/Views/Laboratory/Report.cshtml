@@ -1,0 +1,16 @@
+@model LabOrder
+@{ ViewData["Title"] = "Laboratory report"; var patient = Model.MedicalVisit.Appointment.Patient; }
+<p class="d-none d-print-block">Hospital Management System</p>
+<h1>Laboratory report</h1>
+<dl>
+    <dt>Patient</dt><dd>@patient.FullName (@patient.PatientNumber)</dd>
+    <dt>Visit</dt><dd>#@Model.MedicalVisitId</dd>
+    <dt>Request</dt><dd>#@Model.Id</dd>
+    <dt>Test</dt><dd>@Model.LaboratoryTest.Name</dd>
+    <dt>Collected (Asia/Colombo)</dt><dd>@HospitalTime.Display(Model.CollectedAt!.Value)</dd>
+    <dt>Completed (Asia/Colombo)</dt><dd>@HospitalTime.Display(Model.CompletedAt!.Value)</dd>
+    <dt>Result</dt><dd class="workflow-notes">@Model.Result</dd>
+</dl>
+<partial name="_PrintButton" />
+<a class="btn btn-sm btn-outline-primary d-print-none" asp-action="Index">Laboratory worklist</a>
+

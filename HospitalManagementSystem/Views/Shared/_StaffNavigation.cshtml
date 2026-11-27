@@ -1,0 +1,52 @@
+@inject HospitalManagementSystem.Data.ApplicationDbContext Database
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    var alerts = await WorklistAlerts.UnseenAsync(Context, Database, action is "Index" or "Calendar" ? controller : null);
+    var work = StaffNavigation.Work(User);
+    var management = StaffNavigation.Management(User);
+    var workController = controller switch
+    {
+        "Documents" when User.IsInRole(HospitalRoles.Receptionist) => "Patients",
+        "Documents" => "Visits",
+        _ => controller
+    };
+}
+<aside id="staff-menu" class="staff-sidebar collapse d-lg-block d-print-none">
+    <a class="brand sidebar-brand" asp-controller="Dashboard" asp-action="Index">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-text">Hospital Management System</span>
+    </a>
+    <nav aria-label="Staff navigation">
+        <a class="side-link @(controller == "Dashboard" ? "is-current" : null)"
+           aria-current="@(controller == "Dashboard" ? "page" : null)" asp-controller="Dashboard" asp-action="Index"><partial name="_UiIcon" model="@("Dashboard")" /><span>Dashboard</span></a>
+        @if (work.Count > 0)
+        {
+            <div class="side-group">
+                <p class="side-heading">Work</p>
+                @foreach (var item in work)
+                {
+                    <a class="side-link @(workController == item.Controller ? "is-current" : null)"
+                       aria-current="@(workController == item.Controller ? "page" : null)" asp-controller="@item.Controller" asp-action="Index">
+                        <partial name="_UiIcon" model="@item.Controller" /><span>@item.Label</span>
+                        @if (alerts.Contains(item.Controller))
+                        {
+                            <span class="worklist-dot" aria-hidden="true"></span><span class="visually-hidden">New assigned work</span>
+                        }
+                    </a>
+                }
+            </div>
+        }
+        @if (management.Count > 0)
+        {
+            <div class="side-group">
+                <p class="side-heading">Administration</p>
+                @foreach (var item in management)
+                {
+                    <a class="side-link @(workController == item.Controller ? "is-current" : null)"
+                       aria-current="@(workController == item.Controller ? "page" : null)" asp-controller="@item.Controller" asp-action="Index"><partial name="_UiIcon" model="@item.Controller" /><span>@item.Label</span></a>
+                }
+            </div>
+        }
+    </nav>
+</aside>

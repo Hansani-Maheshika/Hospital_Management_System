@@ -1,0 +1,38 @@
+@model Invoice
+@{ ViewData["Title"] = "Invoice"; var patient = Model.Patient; }
+<h1>Invoice #@Model.Id</h1>
+<partial name="_WorkflowFeedback" />
+<p>@patient.FullName (@patient.PatientNumber) · @(Model.AdmissionId is { } admission ? $"Admission #{admission}" : $"Visit #{Model.MedicalVisitId}")</p>
+<p>Issued @HospitalTime.Display(Model.IssuedAt) Asia/Colombo</p>
+<div class="table-responsive" tabindex="0" role="region" aria-label="Invoice charges">
+    <table class="table money-table">
+        <thead><tr><th scope="col">Charge</th><th scope="col">Quantity</th><th scope="col">Unit price (LKR)</th><th scope="col">Total (LKR)</th></tr></thead>
+        <tbody>
+        @foreach (var line in Model.Lines.OrderBy(l => l.Id))
+        {
+            <tr><td>@line.Description</td><td>@line.Quantity</td><td>@line.UnitPrice.ToString("N2")</td><td>@line.Total.ToString("N2")</td></tr>
+        }
+        </tbody>
+    </table>
+</div>
+<dl class="content-panel billing-totals">
+    <dt>Invoice total</dt><dd>LKR @Model.Lines.Sum(l => l.Total).ToString("N2")</dd>
+    <dt>Payments received</dt><dd>LKR @Model.Payments.Sum(p => p.Amount).ToString("N2")</dd>
+    <dt>Outstanding balance</dt><dd>LKR @Model.Balance.ToString("N2")</dd>
+</dl>
+@if (Model.Balance > 0)
+{
+    <form asp-action="Pay" asp-route-id="@Model.Id" method="post" class="content-panel form-stack form-actions mb-3">
+        <input type="hidden" name="requestId" value="@Guid.NewGuid()" />
+        <label>Amount (LKR) <input class="form-control" name="amount" type="number" min="0.01" step="0.01" required /></label>
+        <button class="btn btn-primary">Record payment</button>
+    </form>
+}
+<h2 class="h4">Receipts</h2>
+<ul>
+@foreach (var p in Model.Payments.OrderBy(p => p.Id))
+{
+    <li><a class="btn btn-sm btn-outline-primary" asp-action="Receipt" asp-route-id="@p.Id">Receipt #@p.Id</a> · LKR @p.Amount.ToString("N2")</li>
+}
+</ul>
+<a class="btn btn-sm btn-outline-primary" asp-action="Index">Back to billing</a>

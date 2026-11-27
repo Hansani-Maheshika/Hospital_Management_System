@@ -1,0 +1,41 @@
+@model LaboratoryPage
+@{ ViewData["Title"] = "Laboratory"; }
+<h1>Laboratory</h1>
+<partial name="_WorkflowFeedback" />
+<h2 class="h4">Ordered tests</h2>
+@if (Model.Orders.Count == 0) { <p class="empty-state">No tests ordered.</p> }
+@foreach (var order in Model.Orders)
+{
+    var patient = order.MedicalVisit.Appointment.Patient;
+    <section class="border rounded p-3 mb-3">
+        <h3 class="h5">@order.LaboratoryTest.Name</h3>
+        <p>@patient.FullName (@patient.PatientNumber) · Visit #@order.MedicalVisitId · Request #@order.Id</p>
+        @if (order.CompletedAt is not null)
+        {
+            <p>Completed @HospitalTime.Display(order.CompletedAt.Value)</p>
+            <a class="btn btn-sm btn-outline-primary" asp-action="Report" asp-route-id="@order.Id">Lab report</a>
+        }
+        else if (order.CollectedAt is null)
+        {
+            <form asp-action="Collect" asp-route-id="@order.Id" method="post">
+                <button class="btn btn-primary">Record sample collection</button>
+            </form>
+        }
+        else
+        {
+            <p>Collected @HospitalTime.Display(order.CollectedAt.Value)</p>
+            <form asp-action="Complete" asp-route-id="@order.Id" method="post">
+                <label class="d-block mb-2">Result <textarea class="form-control" name="result" required maxlength="2000"></textarea></label>
+                <button class="btn btn-primary">Finalize result</button>
+            </form>
+        }
+    </section>
+}
+<h2 class="h4">Test catalogue</h2>
+<form asp-action="AddTest" method="post" class="row g-2 align-items-end mb-3">
+    <label class="col-md-5">Test name <input class="form-control" name="name" required maxlength="100" /></label>
+    <label class="col-md-4">Price (LKR) <input class="form-control" name="price" type="number" min="0" step="0.01" required /></label>
+    <div class="col-md-3"><button class="btn btn-outline-primary">Add test</button></div>
+</form>
+<ul>@foreach (var test in Model.Tests) { <li>@test.Name · LKR @test.Price.ToString("N2")</li> }</ul>
+

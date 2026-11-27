@@ -1,0 +1,76 @@
+@{
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    var pageTitle = ViewData["Title"]?.ToString() ?? "Hospital Management System";
+    var roles = HospitalRoles.All.Where(User.IsInRole).ToArray();
+    var showHeaderLogin = (controller, action) is not (("Home", "Index") or ("Account", "Login"));
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@pageTitle | Hospital Management System</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="@(signedIn ? "staff-body" : "public-body") @(ViewData["FullWidthHero"] is true ? "portal-page" : null)">
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <div class="@(signedIn ? "application-frame" : "public-frame")">
+    <header class="site-header">
+        <div class="header-inner">
+            @if (!signedIn)
+            {
+                <a class="brand" asp-controller="Home" asp-action="Index">
+                    <span class="brand-mark" aria-hidden="true"></span>
+                    <span class="brand-text">Hospital Management System</span>
+                </a>
+            }
+            @if (signedIn)
+            {
+                <button type="button" class="btn btn-outline-primary d-lg-none" data-bs-toggle="collapse"
+                        data-bs-target="#staff-menu" aria-controls="staff-menu" aria-expanded="false">Menu</button>
+                <span class="top-page-title">@pageTitle</span>
+                <div class="dropdown account-menu">
+                    <button type="button" class="btn btn-outline-primary account-toggle dropdown-toggle" data-bs-toggle="dropdown"
+                            aria-expanded="false" aria-label="Account menu for @User.Identity?.Name">
+                        <span class="account-avatar" aria-hidden="true">@User.Identity?.Name?.FirstOrDefault().ToString().ToUpperInvariant()</span>
+                        <span class="account-name">@User.Identity?.Name@if (roles.Length > 0) { <small>@string.Join(", ", roles)</small> }</span>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end">
+                        <span class="dropdown-header text-truncate">@User.Identity?.Name</span>
+                        <a class="dropdown-item" asp-controller="Account" asp-action="ChangePassword">Get recovery code</a>
+                    </div>
+                </div>
+                <form class="logout-form" asp-controller="Account" asp-action="Logout" method="post" asp-antiforgery="true">
+                    <button type="submit" class="btn btn-outline-primary logout-button"><partial name="_UiIcon" model="@("Logout")" />Logout</button>
+                </form>
+            }
+            else if (showHeaderLogin)
+            {
+                <a class="btn btn-outline-primary ms-auto" asp-controller="Account" asp-action="Login">Staff login</a>
+            }
+        </div>
+    </header>
+        @if (signedIn)
+        {
+            <partial name="_StaffNavigation" />
+        }
+        <main id="main-content" class="@(signedIn ? "workspace" : "public-content") app-container main-content" tabindex="-1">
+            @RenderBody()
+        </main>
+    </div>
+    @if (!signedIn)
+    {
+        <footer class="site-footer"><div class="app-container footer-content">Hospital Management System</div></footer>
+    }
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
+
+
+
+

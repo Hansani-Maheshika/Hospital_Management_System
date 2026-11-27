@@ -1,0 +1,15 @@
+@model Payment
+@{ ViewData["Title"] = "Payment receipt"; var patient = Model.Invoice.Patient; }
+<section class="content-panel receipt-sheet">
+<h1>Hospital Management System</h1>
+<h2>Payment receipt #@Model.Id</h2>
+<dl>
+    <dt>Invoice</dt><dd>#@Model.InvoiceId</dd>
+    <dt>Patient</dt><dd>@patient.FullName (@patient.PatientNumber)</dd>
+    <dt>Payment received (Asia/Colombo)</dt><dd>@HospitalTime.Display(Model.ReceivedAt)</dd>
+    <dt>Amount received</dt><dd>LKR @Model.Amount.ToString("N2")</dd>
+</dl>
+<div class="form-actions d-print-none">
+<partial name="_PrintButton" />
+<a class="btn btn-sm btn-outline-primary d-print-none" asp-action="Invoice" asp-route-id="@Model.InvoiceId">Back to invoice</a>
+</div></section>

@@ -1,0 +1,17 @@
+@model List<AuditEvent>
+@{ ViewData["Title"] = "Audit log"; }
+<h1>Audit log</h1>
+<p>Action attempts show route and response metadata. Times use Asia/Colombo.</p>
+<div class="table-responsive" tabindex="0" role="region" aria-label="Audit events">
+<table class="table">
+    <thead><tr><th scope="col">Time</th><th scope="col">User ID</th><th scope="col">Module</th><th scope="col">Action</th><th scope="col">Record</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+    @foreach (var entry in Model)
+    {
+        <tr><td>@HospitalTime.Display(entry.OccurredAt.UtcDateTime)</td><td>@entry.ActorUserId</td>
+            <td>@entry.EntityType</td><td>@entry.Action</td><td>@entry.EntityId</td><td>@entry.Outcome</td></tr>
+    }
+    </tbody>
+</table>
+</div>
+@if (Model.Count == 50) { <a class="btn btn-sm btn-outline-primary" asp-route-before="@Model[^1].Id">Older entries</a> }

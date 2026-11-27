@@ -1,0 +1,22 @@
+@model HospitalManagementSystem.Controllers.PatientDocumentsPage
+@{ ViewData["Title"] = "Registration documents"; }
+<h1>Registration documents</h1>
+<p>@Model.Name (@Model.Number)</p>
+<partial name="_WorkflowFeedback" />
+@if (User.IsInRole(HospitalRoles.Receptionist))
+{
+    <form asp-action="Upload" asp-route-id="@Model.PatientId" method="post" enctype="multipart/form-data" class="content-panel form-stack mb-3">
+        <label class="d-block mb-2">Registration PDF (maximum 5 MB)
+            <input type="file" name="upload" accept=".pdf,application/pdf" class="form-control" required />
+        </label>
+        <button class="btn btn-primary">Upload document</button>
+    </form>
+}
+<ul>
+    @foreach (var document in Model.Documents)
+    {
+        <li><a class="btn btn-sm btn-outline-primary" asp-action="Download" asp-route-id="@document.Id">@document.FileName</a> · @HospitalTime.Display(document.UploadedAt)</li>
+    }
+</ul>
+@if (Model.Documents.Count == 0) { <p>No documents uploaded.</p> }
+

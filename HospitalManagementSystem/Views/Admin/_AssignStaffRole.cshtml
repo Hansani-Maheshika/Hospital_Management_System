@@ -1,0 +1,27 @@
+﻿@model HospitalManagementSystem.ViewModels.AssignStaffRoleViewModel
+
+<section id="assign-existing-staff-role" class="content-panel" aria-labelledby="assign-role-heading">
+    <h2 id="assign-role-heading" class="section-title">Assign a role to an existing user</h2>
+    <p>Choose a staff role for an account that shows <strong>No role assigned</strong>.</p>
+    <form asp-controller="Admin" asp-action="AssignRole" method="post" asp-antiforgery="true">
+        <div class="mb-3">
+            <label asp-for="ExistingUserName" class="form-label"></label>
+            <input asp-for="ExistingUserName" class="form-control" autocomplete="off" />
+            <span asp-validation-for="ExistingUserName" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="ExistingRole" class="form-label"></label>
+            <select asp-for="ExistingRole" class="form-select">
+                <option value="">Select a role</option>
+                @foreach (var role in Model.AvailableRoles)
+                {
+                    <option value="@role">@role</option>
+                }
+            </select>
+            <span asp-validation-for="ExistingRole" class="text-danger"></span>
+        </div>
+        <button type="submit" class="btn btn-outline-primary">Assign staff role</button>
+    </form>
+    <p class="mt-3 mb-0 text-muted">Ask the staff member to log out and back in after a role is assigned.</p>
+</section>
+

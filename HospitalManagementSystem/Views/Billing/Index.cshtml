@@ -1,0 +1,41 @@
+@model BillingPage
+@{ ViewData["Title"] = "Billing"; }
+<h1>Billing</h1>
+<partial name="_WorkflowFeedback" />
+<h2 class="h4">Visits ready to invoice</h2>
+<p>Visits appear here when any requested tests and prescriptions are complete.</p>
+@if (Model.Ready.Count == 0) { <p class="empty-state">No visits ready to invoice.</p> }
+@foreach (var visit in Model.Ready)
+{
+    var patient = visit.Appointment.Patient;
+    <form asp-action="Generate" asp-route-id="@visit.Id" method="post" class="border rounded p-3 mb-2">
+        <p>Visit #@visit.Id · @patient.FullName (@patient.PatientNumber)</p>
+        <button class="btn btn-primary">Generate invoice</button>
+    </form>
+}
+<h2 class="h4 mt-4">Discharged admissions ready to invoice</h2>
+@if (Model.Admissions.Count == 0) { <p class="empty-state">No admissions ready to invoice.</p> }
+@foreach (var admission in Model.Admissions)
+{
+    <form asp-action="GenerateAdmission" asp-route-id="@admission.Id" method="post" class="border rounded p-3 mb-2">
+        <p>Admission #@admission.Id · @admission.Patient.FullName (@admission.Patient.PatientNumber)</p>
+        <button class="btn btn-primary">Generate admission invoice</button>
+    </form>
+}
+<h2 class="h4 mt-4">Invoices</h2>
+<div class="table-responsive" tabindex="0" role="region" aria-label="Invoices">
+    <table class="table balance-table">
+        <thead><tr><th scope="col">Invoice</th><th scope="col">Patient</th><th scope="col">Outstanding (LKR)</th><th scope="col">Status</th></tr></thead>
+        <tbody>
+        @foreach (var invoice in Model.Invoices.OrderByDescending(i => i.Balance > 0))
+        {
+            <tr>
+                <td><a class="btn btn-sm btn-outline-primary" asp-action="Invoice" asp-route-id="@invoice.Id">Invoice #@invoice.Id</a></td>
+                <td>@invoice.Patient.FullName</td>
+                <td>@invoice.Balance.ToString("N2")</td>
+                <td>@(invoice.Balance > 0 ? "Outstanding" : "Settled")</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,30 @@
+@model PatientInput
+@{ ViewData["Title"] = string.IsNullOrEmpty(ViewData["PatientNumber"] as string) ? "Register patient" : "Edit patient"; }
+<h1>@ViewData["Title"]</h1>
+@if (ViewData["PatientNumber"] is string hospitalNumber && hospitalNumber.Length > 0)
+{
+    <p>Hospital number <strong>@hospitalNumber</strong></p>
+}
+else
+{
+    <p>The system assigns a hospital number when you save the patient.</p>
+}
+<form class="content-panel form-stack" asp-action="Edit" asp-route-id="@ViewData["PatientId"]" method="post">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <fieldset class="row g-3 mb-3">
+        <legend class="section-title">Patient details</legend>
+        <div class="col-md-6"><label asp-for="FullName">Full name (required)</label><input asp-for="FullName" class="form-control" required maxlength="120" /></div>
+        <div class="col-md-6"><label asp-for="DateOfBirth">Date of birth</label><input asp-for="DateOfBirth" type="date" class="form-control" /></div>
+        <div class="col-md-6"><label asp-for="Sex"></label><input asp-for="Sex" class="form-control" maxlength="40" /></div>
+    </fieldset>
+    <fieldset class="row g-3 mb-4">
+        <legend class="section-title">Contact details</legend>
+        <div class="col-md-6"><label asp-for="Phone"></label><input asp-for="Phone" class="form-control" type="tel" maxlength="40" /></div>
+        <div class="col-md-6"><label asp-for="Address"></label><input asp-for="Address" class="form-control" maxlength="250" /></div>
+        <div class="col-md-6"><label asp-for="EmergencyContact">Emergency contact</label><input asp-for="EmergencyContact" class="form-control" maxlength="120" /></div>
+    </fieldset>
+    <div class="d-flex flex-wrap gap-2">
+        <button class="btn btn-primary">Save patient</button>
+        <a class="btn btn-outline-primary" asp-action="Index">Back to patients</a>
+    </div>
+</form>
