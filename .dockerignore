@@ -1,0 +1,11 @@
+**
+!global.json
+!NuGet.Config
+!HospitalManagementSystem/
+!HospitalManagementSystem/**
+HospitalManagementSystem/bin/
+HospitalManagementSystem/obj/
+HospitalManagementSystem/**/secrets.json
+HospitalManagementSystem/**/appsettings.Local.json
+HospitalManagementSystem/**/*.pfx
+HospitalManagementSystem/**/*.key
